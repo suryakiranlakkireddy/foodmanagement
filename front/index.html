@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MANIFEST — Order Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1F3A;
+    --navy-light:#132a4f;
+    --amber:#E8A33D;
+    --amber-dim:#c9861f;
+    --cream:#F5F3EE;
+    --paper:#ffffff;
+    --slate:#4A5568;
+    --slate-light:#8592a6;
+    --line:#dfe2e8;
+    --green:#2F855A;
+    --green-bg:#e8f5ee;
+    --red:#C53030;
+    --red-bg:#fdecec;
+    --blue:#2b6cb0;
+    --blue-bg:#e9f1fb;
+    --radius:10px;
+    --shadow: 0 1px 2px rgba(11,31,58,0.06), 0 8px 24px rgba(11,31,58,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--navy);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;}
+  ::selection{background:var(--amber); color:var(--navy);}
+
+  /* ---------- top bar ---------- */
+  header.topbar{
+    position:sticky; top:0; z-index:40;
+    background:var(--navy);
+    color:var(--cream);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 28px;
+    border-bottom:3px solid var(--amber);
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:0.06em;}
+  .brand .mark{
+    width:30px; height:30px; border-radius:6px;
+    background:var(--amber); color:var(--navy);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px;
+  }
+  .brand small{
+    display:block; font-family:'JetBrains Mono',monospace; font-weight:400;
+    letter-spacing:0.08em; color:var(--slate-light); font-size:10px; margin-top:1px;
+  }
+  nav.tabs{display:flex; gap:4px;}
+  nav.tabs button{
+    background:transparent; border:1px solid transparent; color:var(--cream);
+    opacity:0.65; padding:8px 14px; border-radius:20px; cursor:pointer;
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:0.03em;
+    transition:all .15s ease;
+  }
+  nav.tabs button:hover{opacity:1;}
+  nav.tabs button.active{
+    opacity:1; background:rgba(232,163,61,0.15); border-color:var(--amber); color:var(--amber);
+  }
+  .session{display:flex; align-items:center; gap:12px; font-size:13px;}
+  .session .who{font-family:'JetBrains Mono',monospace; color:var(--amber);}
+  .session button{
+    background:transparent; border:1px solid rgba(245,243,238,0.3); color:var(--cream);
+    padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px;
+  }
+  .session button:hover{border-color:var(--cream);}
+
+  /* ---------- layout ---------- */
+  main{max-width:1180px; margin:0 auto; padding:32px 28px 80px;}
+  .page{display:none;}
+  .page.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  .page-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:12px;}
+  .page-head h1{font-size:26px; margin:0 0 4px; letter-spacing:-0.01em;}
+  .page-head .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.14em;
+    color:var(--amber-dim); text-transform:uppercase; font-weight:600; margin-bottom:6px;
+  }
+  .page-head p{margin:0; color:var(--slate); font-size:14px;}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px;
+    padding:10px 18px; border-radius:7px; border:1px solid transparent; cursor:pointer;
+    transition:transform .1s ease, box-shadow .15s ease; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--navy); color:var(--cream);}
+  .btn-primary:hover{box-shadow:var(--shadow);}
+  .btn-amber{background:var(--amber); color:var(--navy);}
+  .btn-amber:hover{box-shadow:0 4px 14px rgba(232,163,61,0.4);}
+  .btn-ghost{background:transparent; color:var(--navy); border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--navy);}
+  .btn-danger{background:var(--red-bg); color:var(--red);}
+  .btn-danger:hover{background:var(--red); color:#fff;}
+  .btn-sm{padding:6px 12px; font-size:12px;}
+  .btn:disabled{opacity:0.4; cursor:not-allowed;}
+
+  /* ---------- cards / grid ---------- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:18px;}
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .product-card .cat{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:10.5px;
+    letter-spacing:0.08em; text-transform:uppercase; color:var(--amber-dim);
+    background:rgba(232,163,61,0.12); padding:3px 8px; border-radius:20px; margin-bottom:10px;
+  }
+  .product-card h3{margin:0 0 4px; font-size:16.5px;}
+  .product-card p.desc{color:var(--slate); font-size:13px; margin:0 0 14px; min-height:36px; line-height:1.4;}
+  .product-card .row{display:flex; align-items:center; justify-content:space-between;}
+  .price{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:18px;}
+  .stock{font-size:11.5px; color:var(--slate-light); font-family:'JetBrains Mono',monospace;}
+  .stock.low{color:var(--red);}
+  .qty-controls{display:flex; align-items:center; gap:8px; margin-top:12px;}
+  .qty-controls button{
+    width:28px; height:28px; border-radius:6px; border:1px solid var(--line); background:var(--cream);
+    cursor:pointer; font-weight:700;
+  }
+  .qty-controls span{font-family:'JetBrains Mono',monospace; min-width:20px; text-align:center;}
+
+  /* ---------- forms ---------- */
+  .auth-wrap{
+    max-width:400px; margin:60px auto; background:var(--paper); border:1px solid var(--line);
+    border-radius:14px; padding:34px 32px; box-shadow:var(--shadow); position:relative;
+  }
+  .auth-wrap::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, var(--amber), var(--navy));
+    border-radius:14px 14px 0 0;
+  }
+  .auth-toggle{display:flex; gap:6px; margin-bottom:24px; background:var(--cream); padding:4px; border-radius:8px;}
+  .auth-toggle button{
+    flex:1; padding:9px; border:none; border-radius:6px; background:transparent; cursor:pointer;
+    font-weight:600; font-size:13px; color:var(--slate);
+  }
+  .auth-toggle button.active{background:var(--navy); color:var(--cream);}
+  label{display:block; font-size:12px; font-weight:600; color:var(--slate); margin:14px 0 6px; letter-spacing:0.02em;}
+  input, select, textarea{
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:7px;
+    font-family:'Inter',sans-serif; font-size:14px; background:var(--cream); color:var(--navy);
+  }
+  input:focus, select:focus, textarea:focus{outline:2px solid var(--amber); outline-offset:1px; background:#fff;}
+  .field-error{color:var(--red); font-size:12px; margin-top:10px; display:none;}
+  .auth-wrap h2{margin:0 0 2px; font-size:20px;}
+  .auth-wrap .sub{color:var(--slate); font-size:13px; margin:0 0 4px;}
+  .auth-wrap .btn{width:100%; justify-content:center; margin-top:20px;}
+
+  /* ---------- table ---------- */
+  table{width:100%; border-collapse:collapse; background:var(--paper); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);}
+  th{
+    text-align:left; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--slate); background:var(--cream); padding:12px 14px; border-bottom:1px solid var(--line);
+  }
+  td{padding:13px 14px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(232,163,61,0.05);}
+
+  /* ---------- status stamp (signature element) ---------- */
+  .stamp{
+    display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace;
+    font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    padding:5px 11px; border-radius:4px; border:1.5px solid currentColor; transform:rotate(-1.5deg);
+  }
+  .stamp::before{content:"●"; font-size:8px;}
+  .stamp.PENDING{color:#946200; background:#fff6e5;}
+  .stamp.CONFIRMED{color:var(--blue); background:var(--blue-bg);}
+  .stamp.SHIPPED{color:#6b46c1; background:#f2ecfc;}
+  .stamp.DELIVERED{color:var(--green); background:var(--green-bg);}
+  .stamp.CANCELLED{color:var(--red); background:var(--red-bg);}
+
+  /* ---------- cart drawer ---------- */
+  .cart-fab{
+    position:fixed; bottom:26px; right:26px; z-index:50;
+    background:var(--navy); color:var(--cream); border:none; border-radius:30px;
+    padding:13px 20px; display:flex; align-items:center; gap:10px; cursor:pointer;
+    box-shadow:0 8px 24px rgba(11,31,58,0.35); font-weight:600;
+  }
+  .cart-fab .badge{
+    background:var(--amber); color:var(--navy); border-radius:50%; width:22px; height:22px;
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-family:'JetBrains Mono',monospace; font-weight:700;
+  }
+  .drawer-backdrop{position:fixed; inset:0; background:rgba(11,31,58,0.45); z-index:60; display:none;}
+  .drawer-backdrop.open{display:block;}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:380px; max-width:92vw; background:var(--paper);
+    z-index:61; transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column;
+    box-shadow:-10px 0 30px rgba(0,0,0,0.15);
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{padding:20px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+  .drawer-head h3{margin:0; font-size:17px;}
+  .drawer-head button{background:none; border:none; font-size:22px; cursor:pointer; color:var(--slate);}
+  .drawer-body{flex:1; overflow-y:auto; padding:14px 22px;}
+  .cart-item{display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px dashed var(--line);}
+  .cart-item .name{font-weight:600; font-size:13.5px;}
+  .cart-item .meta{font-size:12px; color:var(--slate);}
+  .cart-item .remove{background:none; border:none; color:var(--red); cursor:pointer; font-size:12px;}
+  .drawer-foot{padding:18px 22px; border-top:1px solid var(--line);}
+  .drawer-foot .total-row{display:flex; justify-content:space-between; margin-bottom:14px; font-size:15px; font-weight:700;}
+  .empty-note{color:var(--slate-light); font-size:13px; text-align:center; padding:40px 0;}
+
+  /* ---------- misc ---------- */
+  .toast-wrap{position:fixed; top:20px; right:20px; z-index:100; display:flex; flex-direction:column; gap:8px;}
+  .toast{
+    background:var(--navy); color:var(--cream); padding:12px 18px; border-radius:8px; font-size:13.5px;
+    box-shadow:var(--shadow); border-left:4px solid var(--amber); min-width:220px; animation:slidein .2s ease;
+  }
+  .toast.err{border-left-color:var(--red);}
+  .toast.ok{border-left-color:var(--green);}
+  @keyframes slidein{from{opacity:0; transform:translateX(16px);} to{opacity:1; transform:none;}}
+  .empty-state{text-align:center; padding:70px 20px; color:var(--slate-light);}
+  .empty-state .glyph{font-size:34px; margin-bottom:10px;}
+  .filter-row{display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;}
+  .filter-row select, .filter-row input{width:auto; min-width:160px;}
+  .badge-role{
+    font-family:'JetBrains Mono',monospace; font-size:10px; padding:2px 8px; border-radius:10px;
+    background:rgba(232,163,61,0.18); color:var(--amber-dim); margin-left:6px;
+  }
+  .modal-backdrop{position:fixed; inset:0; background:rgba(11,31,58,0.5); z-index:70; display:none; align-items:center; justify-content:center;}
+  .modal-backdrop.open{display:flex;}
+  .modal{background:#fff; border-radius:12px; padding:26px 28px; width:420px; max-width:92vw; box-shadow:var(--shadow);}
+  .modal h3{margin:0 0 4px;}
+  .modal .sub{color:var(--slate); font-size:13px; margin:0 0 6px;}
+  .modal-actions{display:flex; gap:10px; margin-top:20px; justify-content:flex-end;}
+  footer.foot{text-align:center; padding:30px; color:var(--slate-light); font-size:12px; font-family:'JetBrains Mono',monospace;}
+  @media(max-width:720px){
+    nav.tabs{display:none;}
+    header.topbar{flex-wrap:wrap; gap:10px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ================= AUTH SCREEN ================= -->
+<div class="page active" id="page-auth">
+  <main style="max-width:1180px;">
+    <div class="auth-wrap">
+      <div class="auth-toggle">
+        <button id="tabLogin" class="active" onclick="switchAuth('login')">Sign in</button>
+        <button id="tabRegister" onclick="switchAuth('register')">Create account</button>
+      </div>
+
+      <div id="loginForm">
+        <h2>Welcome back</h2>
+        <p class="sub">Sign in to place and track your orders.</p>
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+        <div class="field-error" id="loginError"></div>
+        <button class="btn btn-amber" onclick="doLogin()">Sign in →</button>
+      </div>
+
+      <div id="registerForm" style="display:none;">
+        <h2>Create account</h2>
+        <p class="sub">Set up access to the order manifest.</p>
+        <label>Full name</label>
+        <input type="text" id="regName" placeholder="Prakash Reddy">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="you@example.com">
+        <label>Password</label>
+        <input type="password" id="regPassword" placeholder="min. 6 characters">
+        <label>Role</label>
+        <select id="regRole">
+          <option value="CUSTOMER">Customer</option>
+          <option value="ADMIN">Admin</option>
+        </select>
+        <div class="field-error" id="regError"></div>
+        <button class="btn btn-amber" onclick="doRegister()">Create account →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div id="appShell" style="display:none;">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">OM</div>
+      <div>
+        MANIFEST
+        <small>ORDER MANAGEMENT SYSTEM</small>
+      </div>
+    </div>
+    <nav class="tabs" id="navTabs">
+      <button data-page="catalog" onclick="go('catalog')" class="active">Catalog</button>
+      <button data-page="orders" onclick="go('orders')">My Orders</button>
+      <button data-page="admin-orders" onclick="go('admin-orders')" data-admin>All Orders</button>
+      <button data-page="admin-products" onclick="go('admin-products')" data-admin>Products</button>
+    </nav>
+    <div class="session">
+      <span class="who" id="whoami"></span>
+      <button onclick="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ---------- CATALOG ---------- -->
+    <div class="page" id="page-catalog">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Inventory</div>
+          <h1>Product Catalog</h1>
+          <p>Browse available stock and add items to your order.</p>
+        </div>
+      </div>
+      <div class="filter-row">
+        <select id="categoryFilter" onchange="renderCatalog()">
+          <option value="">All categories</option>
+        </select>
+        <input type="text" id="searchFilter" placeholder="Search products…" oninput="renderCatalog()">
+      </div>
+      <div class="grid" id="catalogGrid"></div>
+    </div>
+
+    <!-- ---------- MY ORDERS ---------- -->
+    <div class="page" id="page-orders">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Tracking</div>
+          <h1>My Orders</h1>
+          <p>Every order you've placed, stamped with its current status.</p>
+        </div>
+        <button class="btn btn-ghost" onclick="loadMyOrders()">↻ Refresh</button>
+      </div>
+      <div id="ordersList"></div>
+    </div>
+
+    <!-- ---------- ADMIN: ALL ORDERS ---------- -->
+    <div class="page" id="page-admin-orders">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Operations</div>
+          <h1>All Orders</h1>
+          <p>Full manifest across every customer. Update status as orders move.</p>
+        </div>
+        <button class="btn btn-ghost" onclick="loadAllOrders()">↻ Refresh</button>
+      </div>
+      <div id="adminOrdersList"></div>
+    </div>
+
+    <!-- ---------- ADMIN: PRODUCTS ---------- -->
+    <div class="page" id="page-admin-products">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Inventory control</div>
+          <h1>Manage Products</h1>
+          <p>Add new stock or update existing listings.</p>
+        </div>
+        <button class="btn btn-amber" onclick="openProductModal()">+ Add product</button>
+      </div>
+      <div id="adminProductsTableWrap"></div>
+    </div>
+  </main>
+
+  <footer class="foot">MANIFEST · OMS FRONTEND · api :8081</footer>
+
+  <!-- ---------- CART ---------- -->
+  <button class="cart-fab" id="cartFab" onclick="toggleDrawer(true)">
+    🛒 Cart <span class="badge" id="cartCount">0</span>
+  </button>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-head">
+      <h3>Your cart</h3>
+      <button onclick="toggleDrawer(false)">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot">
+      <div class="total-row"><span>Total</span><span class="mono" id="cartTotal">₹0.00</span></div>
+      <button class="btn btn-amber" style="width:100%; justify-content:center;" id="placeOrderBtn" onclick="placeOrder()">Place order →</button>
+    </div>
+  </div>
+
+  <!-- ---------- PRODUCT MODAL (admin) ---------- -->
+  <div class="modal-backdrop" id="productModalBackdrop">
+    <div class="modal">
+      <h3 id="productModalTitle">Add product</h3>
+      <p class="sub">Fields marked are required.</p>
+      <label>Name</label>
+      <input type="text" id="pName">
+      <label>Description</label>
+      <textarea id="pDesc" rows="2"></textarea>
+      <label>Category</label>
+      <input type="text" id="pCategory">
+      <label>Price (₹)</label>
+      <input type="number" id="pPrice" step="0.01">
+      <label>Stock</label>
+      <input type="number" id="pStock">
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeProductModal()">Cancel</button>
+        <button class="btn btn-primary" id="pSaveBtn" onclick="saveProduct()">Save product</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   MANIFEST — OMS Frontend
+   Vanilla JS SPA talking to Spring Boot backend on :8081
+   ========================================================= */
+const API_BASE = "http://localhost:8081/api";
+
+let state = {
+  token: localStorage.getItem("oms_token") || null,
+  email: localStorage.getItem("oms_email") || null,
+  role: localStorage.getItem("oms_role") || null,
+  products: [],
+  cart: {}, // productId -> qty
+  editingProductId: null
+};
+
+/* ---------- toast ---------- */
+function toast(msg, type=""){
+  const wrap = document.getElementById("toastWrap");
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=> el.remove(), 3200);
+}
+
+/* ---------- API helper ---------- */
+async function api(path, {method="GET", body=null, auth=true, params=null} = {}){
+  let url = API_BASE + path;
+  if(params){
+    const qs = new URLSearchParams(params).toString();
+    url += "?" + qs;
+  }
+  const headers = {"Content-Type":"application/json"};
+  if(auth && state.token) headers["Authorization"] = "Bearer " + state.token;
+  const res = await fetch(url, {
+    method, headers,
+    body: body ? JSON.stringify(body) : null
+  });
+  if(res.status === 401 || res.status === 403){
+    if(auth){
+      toast("Session expired — please sign in again.", "err");
+      logout();
+    }
+    throw new Error("Unauthorized");
+  }
+  let data = null;
+  try{ data = await res.json(); }catch(e){ data = null; }
+  if(!res.ok){
+    const msg = (data && (data.message || data.error)) || `Request failed (${res.status})`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+/* ---------- auth screen toggle ---------- */
+function switchAuth(which){
+  document.getElementById("tabLogin").classList.toggle("active", which==="login");
+  document.getElementById("tabRegister").classList.toggle("active", which==="register");
+  document.getElementById("loginForm").style.display = which==="login" ? "block":"none";
+  document.getElementById("registerForm").style.display = which==="register" ? "block":"none";
+}
+
+async function doLogin(){
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const errEl = document.getElementById("loginError");
+  errEl.style.display = "none";
+  if(!email || !password){
+    errEl.textContent = "Enter both email and password.";
+    errEl.style.display = "block";
+    return;
+  }
+  try{
+    const data = await api("/auth/login", {method:"POST", auth:false, body:{email, password}});
+    setSession(data);
+    toast("Signed in as " + data.email, "ok");
+    enterApp();
+  }catch(e){
+    errEl.textContent = e.message || "Login failed.";
+    errEl.style.display = "block";
+  }
+}
+
+async function doRegister(){
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const role = document.getElementById("regRole").value;
+  const errEl = document.getElementById("regError");
+  errEl.style.display = "none";
+  if(!name || !email || password.length < 6){
+    errEl.textContent = "Fill all fields — password needs 6+ characters.";
+    errEl.style.display = "block";
+    return;
+  }
+  try{
+    const data = await api("/auth/register", {method:"POST", auth:false, body:{name, email, password, role}});
+    setSession(data);
+    toast("Account created — welcome, " + data.email, "ok");
+    enterApp();
+  }catch(e){
+    errEl.textContent = e.message || "Registration failed.";
+    errEl.style.display = "block";
+  }
+}
+
+function setSession(data){
+  state.token = data.token;
+  state.email = data.email;
+  state.role = data.role;
+  localStorage.setItem("oms_token", data.token);
+  localStorage.setItem("oms_email", data.email);
+  localStorage.setItem("oms_role", data.role);
+}
+
+function logout(){
+  state.token = null; state.email = null; state.role = null; state.cart = {};
+  localStorage.removeItem("oms_token");
+  localStorage.removeItem("oms_email");
+  localStorage.removeItem("oms_role");
+  document.getElementById("appShell").style.display = "none";
+  document.getElementById("page-auth").classList.add("active");
+}
+
+/* ---------- app entry ---------- */
+function enterApp(){
+  document.getElementById("page-auth").classList.remove("active");
+  document.getElementById("appShell").style.display = "block";
+  document.getElementById("whoami").textContent = state.email;
+  const isAdmin = state.role === "ADMIN";
+  document.querySelectorAll("[data-admin]").forEach(b => b.style.display = isAdmin ? "inline-block" : "none");
+  document.getElementById("whoami").innerHTML = state.email + (isAdmin ? '<span class="badge-role">ADMIN</span>' : '<span class="badge-role">CUSTOMER</span>');
+  go("catalog");
+  loadProducts();
+}
+
+function go(page){
+  document.querySelectorAll("main .page, #appShell > main .page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+page).classList.add("active");
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active", b.dataset.page===page));
+  if(page === "orders") loadMyOrders();
+  if(page === "admin-orders") loadAllOrders();
+  if(page === "admin-products") loadAdminProducts();
+}
+
+/* ---------- catalog ---------- */
+async function loadProducts(){
+  try{
+    const data = await api("/products/all", {auth:false});
+    state.products = data;
+    const cats = [...new Set(data.map(p=>p.category).filter(Boolean))];
+    const sel = document.getElementById("categoryFilter");
+    sel.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    renderCatalog();
+  }catch(e){
+    toast("Could not load products: " + e.message, "err");
+  }
+}
+
+function renderCatalog(){
+  const cat = document.getElementById("categoryFilter").value;
+  const q = document.getElementById("searchFilter").value.toLowerCase();
+  const grid = document.getElementById("catalogGrid");
+  let list = state.products;
+  if(cat) list = list.filter(p=>p.category === cat);
+  if(q) list = list.filter(p=> p.name.toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q));
+
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="glyph">📦</div>No products match — try clearing filters.</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(p=>{
+    const qty = state.cart[p.id] || 0;
+    const low = p.stock <= 5;
+    return `
+    <div class="card product-card">
+      <span class="cat">${escapeHtml(p.category || "General")}</span>
+      <h3>${escapeHtml(p.name)}</h3>
+      <p class="desc">${escapeHtml(p.description || "")}</p>
+      <div class="row">
+        <span class="price">₹${p.price.toFixed(2)}</span>
+        <span class="stock ${low ? "low":""}">${p.stock > 0 ? p.stock + " in stock" : "out of stock"}</span>
+      </div>
+      <div class="qty-controls">
+        <button onclick="changeQty(${p.id}, -1)">−</button>
+        <span>${qty}</span>
+        <button onclick="changeQty(${p.id}, 1)" ${qty>=p.stock ? "disabled":""}>+</button>
+        ${qty>0 ? `<button class="btn btn-sm btn-amber" style="margin-left:auto;" onclick="toggleDrawer(true)">In cart</button>` : `<button class="btn btn-sm btn-primary" style="margin-left:auto;" ${p.stock<=0?"disabled":""} onclick="changeQty(${p.id},1)">Add</button>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function changeQty(productId, delta){
+  const product = state.products.find(p=>p.id===productId);
+  const current = state.cart[productId] || 0;
+  let next = current + delta;
+  if(next < 0) next = 0;
+  if(product && next > product.stock) next = product.stock;
+  if(next === 0) delete state.cart[productId];
+  else state.cart[productId] = next;
+  renderCatalog();
+  renderCart();
+}
+
+/* ---------- cart drawer ---------- */
+function toggleDrawer(open){
+  document.getElementById("drawer").classList.toggle("open", open);
+  document.getElementById("drawerBackdrop").classList.toggle("open", open);
+}
+
+function renderCart(){
+  const ids = Object.keys(state.cart);
+  document.getElementById("cartCount").textContent = ids.reduce((s,id)=>s+state.cart[id],0);
+  const body = document.getElementById("drawerBody");
+  if(ids.length === 0){
+    body.innerHTML = `<div class="empty-note">Cart is empty — add items from the catalog.</div>`;
+    document.getElementById("cartTotal").textContent = "₹0.00";
+    document.getElementById("placeOrderBtn").disabled = true;
+    return;
+  }
+  let total = 0;
+  body.innerHTML = ids.map(id=>{
+    const p = state.products.find(pr=>pr.id==id);
+    if(!p) return "";
+    const qty = state.cart[id];
+    const lineTotal = p.price * qty;
+    total += lineTotal;
+    return `
+    <div class="cart-item">
+      <div>
+        <div class="name">${escapeHtml(p.name)}</div>
+        <div class="meta">${qty} × ₹${p.price.toFixed(2)} = ₹${lineTotal.toFixed(2)}</div>
+      </div>
+      <button class="remove" onclick="changeQty(${p.id}, -${qty})">remove</button>
+    </div>`;
+  }).join("");
+  document.getElementById("cartTotal").textContent = "₹" + total.toFixed(2);
+  document.getElementById("placeOrderBtn").disabled = false;
+}
+
+async function placeOrder(){
+  const items = Object.keys(state.cart).map(id=>({productId: Number(id), quantity: state.cart[id]}));
+  if(items.length===0) return;
+  try{
+    await api("/orders/place", {method:"POST", body:{items}});
+    state.cart = {};
+    renderCart(); renderCatalog();
+    toggleDrawer(false);
+    toast("Order placed successfully.", "ok");
+    loadProducts();
+    go("orders");
+  }catch(e){
+    toast("Could not place order: " + e.message, "err");
+  }
+}
+
+/* ---------- my orders ---------- */
+async function loadMyOrders(){
+  const wrap = document.getElementById("ordersList");
+  try{
+    const orders = await api("/orders/my-orders");
+    wrap.innerHTML = renderOrdersTable(orders, false);
+  }catch(e){
+    wrap.innerHTML = `<div class="empty-state"><div class="glyph">⚠</div>Could not load orders.</div>`;
+  }
+}
+
+function renderOrdersTable(orders, adminView){
+  if(!orders || orders.length===0){
+    return `<div class="empty-state"><div class="glyph">🗂</div>No orders yet.</div>`;
+  }
+  const rows = orders.map(o=>{
+    const items = o.items.map(i=>`${i.quantity}× ${escapeHtml(i.productName)}`).join(", ");
+    const date = o.createdAt ? new Date(o.createdAt).toLocaleString() : "—";
+    let actionCell = "";
+    if(adminView){
+      actionCell = `
+      <select onchange="updateStatus(${o.id}, this.value)" class="mono" style="width:auto;">
+        ${["PENDING","CONFIRMED","SHIPPED","DELIVERED","CANCELLED"].map(s=>`<option value="${s}" ${s===o.status?"selected":""}>${s}</option>`).join("")}
+      </select>`;
+    } else {
+      actionCell = (o.status === "PENDING" || o.status === "CONFIRMED")
+        ? `<button class="btn btn-sm btn-danger" onclick="cancelOrder(${o.id})">Cancel</button>`
+        : `<span class="mono" style="color:var(--slate-light); font-size:12px;">—</span>`;
+    }
+    return `
+    <tr>
+      <td class="mono">#${o.id}</td>
+      ${adminView ? `<td>${escapeHtml(o.customerEmail)}</td>` : ""}
+      <td>${items}</td>
+      <td class="mono">₹${o.totalAmount.toFixed(2)}</td>
+      <td><span class="stamp ${o.status}">${o.status}</span></td>
+      <td class="mono" style="font-size:12px;">${date}</td>
+      <td>${actionCell}</td>
+    </tr>`;
+  }).join("");
+
+  return `
+  <table>
+    <thead><tr>
+      <th>Order</th>
+      ${adminView ? "<th>Customer</th>" : ""}
+      <th>Items</th><th>Total</th><th>Status</th><th>Placed</th><th></th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+async function cancelOrder(id){
+  if(!confirm("Cancel this order?")) return;
+  try{
+    await api(`/orders/cancel/${id}`, {method:"PUT"});
+    toast("Order cancelled.", "ok");
+    loadMyOrders();
+  }catch(e){
+    toast("Could not cancel: " + e.message, "err");
+  }
+}
+
+/* ---------- admin orders ---------- */
+async function loadAllOrders(){
+  const wrap = document.getElementById("adminOrdersList");
+  try{
+    const orders = await api("/orders/admin/all");
+    wrap.innerHTML = renderOrdersTable(orders, true);
+  }catch(e){
+    wrap.innerHTML = `<div class="empty-state"><div class="glyph">⚠</div>Could not load orders — admin access required.</div>`;
+  }
+}
+
+async function updateStatus(id, status){
+  try{
+    await api(`/orders/admin/status/${id}`, {method:"PUT", params:{status}});
+    toast(`Order #${id} → ${status}`, "ok");
+    loadAllOrders();
+  }catch(e){
+    toast("Could not update status: " + e.message, "err");
+  }
+}
+
+/* ---------- admin products ---------- */
+async function loadAdminProducts(){
+  const wrap = document.getElementById("adminProductsTableWrap");
+  try{
+    const data = await api("/products/all", {auth:false});
+    state.products = data;
+    if(data.length===0){
+      wrap.innerHTML = `<div class="empty-state"><div class="glyph">📦</div>No products yet — add your first one.</div>`;
+      return;
+    }
+    wrap.innerHTML = `
+    <table>
+      <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+      <tbody>
+        ${data.map(p=>`
+          <tr>
+            <td><strong>${escapeHtml(p.name)}</strong><br><span style="color:var(--slate); font-size:12px;">${escapeHtml(p.description||"")}</span></td>
+            <td>${escapeHtml(p.category||"—")}</td>
+            <td class="mono">₹${p.price.toFixed(2)}</td>
+            <td class="mono">${p.stock}</td>
+            <td>
+              <button class="btn btn-sm btn-ghost" onclick='openProductModal(${JSON.stringify(p)})'>Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.id})">Delete</button>
+            </td>
+          </tr>`).join("")}
+      </tbody>
+    </table>`;
+  }catch(e){
+    wrap.innerHTML = `<div class="empty-state"><div class="glyph">⚠</div>Could not load products.</div>`;
+  }
+}
+
+function openProductModal(product=null){
+  state.editingProductId = product ? product.id : null;
+  document.getElementById("productModalTitle").textContent = product ? "Edit product" : "Add product";
+  document.getElementById("pName").value = product ? product.name : "";
+  document.getElementById("pDesc").value = product ? product.description : "";
+  document.getElementById("pCategory").value = product ? product.category : "";
+  document.getElementById("pPrice").value = product ? product.price : "";
+  document.getElementById("pStock").value = product ? product.stock : "";
+  document.getElementById("productModalBackdrop").classList.add("open");
+}
+function closeProductModal(){
+  document.getElementById("productModalBackdrop").classList.remove("open");
+}
+
+async function saveProduct(){
+  const body = {
+    name: document.getElementById("pName").value.trim(),
+    description: document.getElementById("pDesc").value.trim(),
+    category: document.getElementById("pCategory").value.trim(),
+    price: parseFloat(document.getElementById("pPrice").value),
+    stock: parseInt(document.getElementById("pStock").value)
+  };
+  if(!body.name || isNaN(body.price) || isNaN(body.stock)){
+    toast("Fill in name, price and stock.", "err");
+    return;
+  }
+  try{
+    if(state.editingProductId){
+      await api(`/products/update/${state.editingProductId}`, {method:"PUT", body});
+      toast("Product updated.", "ok");
+    } else {
+      await api("/products/add", {method:"POST", body});
+      toast("Product added.", "ok");
+    }
+    closeProductModal();
+    loadAdminProducts();
+  }catch(e){
+    toast("Could not save product: " + e.message, "err");
+  }
+}
+
+async function deleteProduct(id){
+  if(!confirm("Delete this product? This cannot be undone.")) return;
+  try{
+    await api(`/products/delete/${id}`, {method:"DELETE"});
+    toast("Product deleted.", "ok");
+    loadAdminProducts();
+  }catch(e){
+    toast("Could not delete: " + e.message, "err");
+  }
+}
+
+/* ---------- utils ---------- */
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+/* ---------- boot ---------- */
+window.addEventListener("DOMContentLoaded", ()=>{
+  if(state.token){
+    enterApp();
+  }
+});
+</script>
+</body>
+</html>
